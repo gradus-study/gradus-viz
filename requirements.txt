@@ -1,0 +1,27 @@
+# Root service + provider runtime dependencies.
+# Package source lives in packages/*/src and is added through PYTHONPATH; package
+# owners may add their own requirements/pyproject files.
+
+# ── service shell ───────────────────────────────────────────────────────────
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+mcp<2                     # FastMCP streamable-http API changed in 2.x
+pydantic==2.13.5
+
+# ── render / audit engines (pins are measurement baselines) ─────────────────
+playwright==1.63.0        # chromium binary is coupled to this version
+
+# ── P-line / kit runtime deps ───────────────────────────────────────────────
+plotly==7.0.0
+matplotlib==3.11.1
+schemdraw==0.23
+rdkit==2026.3.6
+graphviz==0.21
+networkx==3.6.1
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+openpyxl==3.1.5
+
+# ── test/runtime helper for service tests ───────────────────────────────────
+httpx>=0.27,<1

@@ -1,0 +1,70 @@
+{
+  "_comment": "viz-service 的模型角色注册表。密钥不在这里：只写环境变量名（见 .env.example）。改配置 = 改本文件 + 重启 viz-service。",
+  "_max_tokens_note": "max_tokens=null 时用代码里的默认值：autofit 8000，autocode 32000。",
+  "_source": "Defaults maintained in this repository; secrets are referenced only as env-var names.",
+  "llm": {
+    "base_url": "https://api.deepseek.com/v1",
+    "_protocol_note": "writer 走 responses（推理与正文分离），其余默认走 chat。",
+    "protocol": "chat",
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "model_timeout_s": 120.0,
+    "_timeout_comment": "上游偶发挂起，超时设短，靠重试和失败回退接管。"
+  },
+  "endpoints": {
+    "_comment": "viz_core.llm 的端点表。只存变量名，不存密钥。",
+    "deepseek": {
+      "kind": "openai",
+      "base_url": "https://api.deepseek.com/v1",
+      "api_key_env": "DEEPSEEK_API_KEY"
+    },
+    "jev": {
+      "kind": "jev",
+      "base_url": "https://openrouter.ai/api/alpha",
+      "api_key_env": "OPENROUTER_API_KEY"
+    }
+  },
+  "roles": {
+    "writer": {
+      "model": "deepseek-flash",
+      "effort": "none",
+      "max_tokens": null,
+      "_comment": "autofit / autocode 用的写作角色；responses 协议把推理与正文分开。",
+      "protocol": "responses"
+    },
+    "jev_channel": {
+      "endpoint": "jev",
+      "model": "typesafe/jev-1.14",
+      "api": "decisions",
+      "max_tokens": 0,
+      "wall_s": 45,
+      "_comment": "viz-router 的通道决策；运行时读 jev 块。"
+    },
+    "jev_template": {
+      "endpoint": "jev",
+      "model": "typesafe/jev-1.14",
+      "api": "decisions",
+      "max_tokens": 0,
+      "wall_s": 45,
+      "_comment": "viz-static 的模板选择；运行时读 jev 块。"
+    }
+  },
+  "chain": {
+    "_comment": "autofit / autocode 用的 temperature。",
+    "temperature": 0.2
+  },
+  "audit": {
+    "enabled": true,
+    "authored_coords": true,
+    "slot_misses": true,
+    "before_create": true
+  },
+  "jev": {
+    "_comment": "通道决策与模板选择的端点；endpoint / model 留空时用内置默认值（OpenRouter 的 typesafe 端点）。",
+    "endpoint": "",
+    "model": "",
+    "api_key_env": "OPENROUTER_API_KEY",
+    "timeout": 45.0,
+    "context_chars": 8000,
+    "min_confidence": 0.5
+  }
+}
