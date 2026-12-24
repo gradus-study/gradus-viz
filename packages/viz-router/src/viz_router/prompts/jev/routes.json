@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "routes": [
+    {
+      "channel": "none",
+      "label": "纯文字",
+      "description": "纯文字就够：语义澄清、定义复述、观点取舍；文本型对比/整理成表格（内容是优缺点、定性描述等文字，markdown 表格已足够，配图不增加信息——**数值指标的对比表不属此类**）；或画图反而分散注意力/信息量为零",
+      "capabilities": ["text", "none"],
+      "priority": 50
+    },
+    {
+      "channel": "chart",
+      "label": "数据图表",
+      "description": "用户想看数据：离散数据点/统计量排在轴上（横轴是时间也算数据图）；或数值型对比矩阵：对比/比较多个对象的指标、参数、价格、性能等数值并整理成表格（期望标注每列最优值）。输出天然支持缩放/悬停/控件交互",
+      "capabilities": ["data", "interactive", "plot"],
+      "priority": 20
+    },
+    {
+      "channel": "diagram",
+      "label": "静态结构图",
+      "description": "用户想看静态结构/关系：电路、受力、化学结构式、拓扑、流程块图、时序图/状态机",
+      "capabilities": ["static", "diagram", "structure"],
+      "priority": 30
+    },
+    {
+      "channel": "engine",
+      "label": "交互实验",
+      "description": "用户想自己动手实验：现成引擎（Desmos 函数图像、3D 分子结构等），或需要反复操控参数试探的交互",
+      "capabilities": ["interactive", "experiment", "engine"],
+      "priority": 40
+    }
+  ]
+}

@@ -1,0 +1,957 @@
+{
+  "circuit": {
+    "$defs": {
+      "Element": {
+        "additionalProperties": false,
+        "description": "一个电路元件。",
+        "properties": {
+          "kind": {
+            "default": "resistor",
+            "enum": [
+              "resistor",
+              "capacitor",
+              "inductor",
+              "battery",
+              "voltage_source",
+              "current_source",
+              "lamp",
+              "diode",
+              "switch",
+              "ground",
+              "wire",
+              "ammeter",
+              "voltmeter"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "元件旁的标签，如 'R1'（支持 schemdraw 的 LaTeX：'$R_1$'）",
+            "title": "Label"
+          },
+          "label_loc": {
+            "default": "auto",
+            "enum": [
+              "top",
+              "bottom",
+              "left",
+              "right",
+              "auto"
+            ],
+            "title": "Label Loc",
+            "type": "string"
+          },
+          "reverse": {
+            "default": false,
+            "description": "元件符号反向（电池 / 二极管等有极性时用）",
+            "title": "Reverse",
+            "type": "boolean"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "数值，如 '10 kΩ'、'5 V'（拼到 label 后面）",
+            "title": "Value"
+          }
+        },
+        "title": "Element",
+        "type": "object"
+      },
+      "ParallelBlock": {
+        "additionalProperties": false,
+        "description": "一组并联支路：从主路引出、并联、再回到主路。",
+        "properties": {
+          "direction": {
+            "default": "down",
+            "description": "支路往主路的哪一侧引",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "这一组并联的注释（画在支路外侧）",
+            "title": "Label"
+          },
+          "parallel": {
+            "description": "并联支路：每条一个元件，≥2 条",
+            "items": {
+              "$ref": "#/$defs/Element"
+            },
+            "minItems": 2,
+            "title": "Parallel",
+            "type": "array"
+          }
+        },
+        "required": [
+          "parallel"
+        ],
+        "title": "ParallelBlock",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "circuits": {
+        "description": "沿电流方向排列的元件与并联块；ParallelBlock 与左右邻接元件串联",
+        "items": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Element"
+            },
+            {
+              "$ref": "#/$defs/ParallelBlock"
+            }
+          ]
+        },
+        "minItems": 1,
+        "title": "Circuits",
+        "type": "array"
+      },
+      "element_span": {
+        "default": 3.0,
+        "description": "每个元件占的横向跨度（schemdraw 单位）",
+        "title": "Element Span",
+        "type": "number"
+      },
+      "return_dy": {
+        "default": -1.6,
+        "description": "回流线的 y 偏移（负值在主路下方）",
+        "title": "Return Dy",
+        "type": "number"
+      },
+      "return_line": {
+        "default": true,
+        "description": "画下方的回流线（把回路闭合成矩形）",
+        "title": "Return Line",
+        "type": "boolean"
+      },
+      "theme": {
+        "default": "light",
+        "description": "已废弃：示意图固定为自洽深色主题（背景 #0c0c0c），此参数不影响产物",
+        "enum": [
+          "light",
+          "dark"
+        ],
+        "title": "Theme",
+        "type": "string"
+      },
+      "title": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Title"
+      }
+    },
+    "required": [
+      "circuits"
+    ],
+    "title": "CircuitParams",
+    "type": "object"
+  },
+  "force_diagram": {
+    "$defs": {
+      "Force": {
+        "additionalProperties": false,
+        "description": "一个力箭头。",
+        "properties": {
+          "angle": {
+            "description": "与 +x 轴夹角（度，逆时针为正）",
+            "title": "Angle",
+            "type": "number"
+          },
+          "color": {
+            "default": "none",
+            "enum": [
+              "pos",
+              "neg",
+              "warn",
+              "series1",
+              "series2",
+              "series3",
+              "none"
+            ],
+            "title": "Color",
+            "type": "string"
+          },
+          "dashed": {
+            "default": false,
+            "title": "Dashed",
+            "type": "boolean"
+          },
+          "magnitude": {
+            "default": 1.0,
+            "description": "箭头长度（任意单位，按最大值归一化显示）",
+            "exclusiveMinimum": 0,
+            "title": "Magnitude",
+            "type": "number"
+          },
+          "name": {
+            "description": "标签，如 'F'、'mg'、'N'、'F_f'",
+            "title": "Name",
+            "type": "string"
+          },
+          "origin": {
+            "default": [
+              0.0,
+              0.0
+            ],
+            "description": "起点 (x, y)",
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Origin",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "angle"
+        ],
+        "title": "Force",
+        "type": "object"
+      },
+      "Obj": {
+        "additionalProperties": false,
+        "description": "被作用的物体。",
+        "properties": {
+          "center": {
+            "default": [
+              0.0,
+              0.0
+            ],
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Center",
+            "type": "array"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Label"
+          },
+          "shape": {
+            "default": "box",
+            "enum": [
+              "box",
+              "circle"
+            ],
+            "title": "Shape",
+            "type": "string"
+          },
+          "size": {
+            "default": 1.2,
+            "title": "Size",
+            "type": "number"
+          }
+        },
+        "title": "Obj",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "axis_labels": {
+        "default": [
+          "x",
+          "y"
+        ],
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "title": "Axis Labels",
+        "type": "array"
+      },
+      "forces": {
+        "items": {
+          "$ref": "#/$defs/Force"
+        },
+        "minItems": 1,
+        "title": "Forces",
+        "type": "array"
+      },
+      "incline_deg": {
+        "default": 20.0,
+        "description": "斜面角度（surface='incline' 时）",
+        "title": "Incline Deg",
+        "type": "number"
+      },
+      "objects": {
+        "items": {
+          "$ref": "#/$defs/Obj"
+        },
+        "title": "Objects",
+        "type": "array"
+      },
+      "show_axes": {
+        "default": false,
+        "title": "Show Axes",
+        "type": "boolean"
+      },
+      "show_grid": {
+        "default": false,
+        "title": "Show Grid",
+        "type": "boolean"
+      },
+      "surface": {
+        "default": "none",
+        "enum": [
+          "none",
+          "ground",
+          "incline"
+        ],
+        "title": "Surface",
+        "type": "string"
+      },
+      "theme": {
+        "default": "light",
+        "enum": [
+          "light",
+          "dark"
+        ],
+        "title": "Theme",
+        "type": "string"
+      },
+      "title": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Title"
+      },
+      "xlim": {
+        "anyOf": [
+          {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Xlim"
+      },
+      "ylim": {
+        "anyOf": [
+          {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Ylim"
+      }
+    },
+    "required": [
+      "forces"
+    ],
+    "title": "ForceParams",
+    "type": "object"
+  },
+  "graphviz_flow": {
+    "$defs": {
+      "FlowEdge": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "default": "default",
+            "enum": [
+              "default",
+              "pos",
+              "neg",
+              "muted"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Label"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "style": {
+            "default": "solid",
+            "enum": [
+              "solid",
+              "dashed",
+              "dotted",
+              "bold"
+            ],
+            "title": "Style",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target"
+        ],
+        "title": "FlowEdge",
+        "type": "object"
+      },
+      "FlowNode": {
+        "additionalProperties": false,
+        "properties": {
+          "group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "同 group 的节点会被 dot 聚成一个 cluster",
+            "title": "Group"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "default": "default",
+            "enum": [
+              "default",
+              "start",
+              "end",
+              "decision",
+              "data",
+              "store",
+              "warn"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Label"
+          },
+          "shape": {
+            "default": "box",
+            "enum": [
+              "box",
+              "ellipse",
+              "diamond",
+              "circle",
+              "note",
+              "folder"
+            ],
+            "title": "Shape",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "FlowNode",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "direction": {
+        "default": "TB",
+        "enum": [
+          "TB",
+          "LR",
+          "BT",
+          "RL"
+        ],
+        "title": "Direction",
+        "type": "string"
+      },
+      "edges": {
+        "items": {
+          "$ref": "#/$defs/FlowEdge"
+        },
+        "title": "Edges",
+        "type": "array"
+      },
+      "nodes": {
+        "items": {
+          "$ref": "#/$defs/FlowNode"
+        },
+        "minItems": 1,
+        "title": "Nodes",
+        "type": "array"
+      },
+      "theme": {
+        "default": "light",
+        "enum": [
+          "light",
+          "dark"
+        ],
+        "title": "Theme",
+        "type": "string"
+      },
+      "title": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Title"
+      }
+    },
+    "required": [
+      "nodes"
+    ],
+    "title": "FlowParams",
+    "type": "object"
+  },
+  "molecule": {
+    "additionalProperties": false,
+    "properties": {
+      "height": {
+        "default": 240,
+        "title": "Height",
+        "type": "integer"
+      },
+      "highlight": {
+        "description": "要高亮的原子索引（0 基）",
+        "items": {
+          "type": "integer"
+        },
+        "title": "Highlight",
+        "type": "array"
+      },
+      "label": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "分子下方的说明文字",
+        "title": "Label"
+      },
+      "smiles": {
+        "description": "SMILES，如 'CCO'",
+        "title": "Smiles",
+        "type": "string"
+      },
+      "width": {
+        "default": 320,
+        "title": "Width",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "smiles"
+    ],
+    "title": "MoleculeParams",
+    "type": "object"
+  },
+  "reaction": {
+    "additionalProperties": false,
+    "properties": {
+      "arrow": {
+        "default": "->",
+        "enum": [
+          "->",
+          "=>",
+          "<->"
+        ],
+        "title": "Arrow",
+        "type": "string"
+      },
+      "caption": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Caption"
+      },
+      "coefficients": {
+        "default": true,
+        "description": "显示原子数（由 SMILES 算，见 reaction() 的说明）",
+        "title": "Coefficients",
+        "type": "boolean"
+      },
+      "conditions": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "箭头旁的条件，如 '\\\\Delta'、'cat. Pd'",
+        "title": "Conditions"
+      },
+      "height": {
+        "default": 200,
+        "title": "Height",
+        "type": "integer"
+      },
+      "products": {
+        "description": "产物 SMILES",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Products",
+        "type": "array"
+      },
+      "reactants": {
+        "description": "反应物 SMILES",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Reactants",
+        "type": "array"
+      },
+      "width_per_mol": {
+        "default": 220,
+        "title": "Width Per Mol",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "reactants",
+      "products"
+    ],
+    "title": "ReactionParams",
+    "type": "object"
+  },
+  "sequence": {
+    "$defs": {
+      "Participant": {
+        "additionalProperties": false,
+        "description": "一个泳道（参与者 / lifeline）。",
+        "properties": {
+          "id": {
+            "description": "泳道标识（消息里用这个引用）",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "泳道顶端方框里的显示名，缺省用 id",
+            "title": "Label"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "Participant",
+        "type": "object"
+      },
+      "SeqActivation": {
+        "additionalProperties": false,
+        "description": "激活块：在某个泳道上从 `start` 号消息到 `end` 号消息画一条粗竖条（0 基，含两端）。",
+        "properties": {
+          "end": {
+            "default": 0,
+            "minimum": 0,
+            "title": "End",
+            "type": "integer"
+          },
+          "participant": {
+            "title": "Participant",
+            "type": "string"
+          },
+          "start": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "participant"
+        ],
+        "title": "SeqActivation",
+        "type": "object"
+      },
+      "SeqMessage": {
+        "additionalProperties": false,
+        "description": "一条消息（带箭头的横向连线）。",
+        "properties": {
+          "kind": {
+            "default": "default",
+            "description": "语义色（只作用于箭头描边，不填色块）",
+            "enum": [
+              "default",
+              "pos",
+              "neg",
+              "muted"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "消息文本，如 'POST /login'",
+            "title": "Label"
+          },
+          "source": {
+            "description": "发出方 participant.id",
+            "title": "Source",
+            "type": "string"
+          },
+          "style": {
+            "default": "solid",
+            "description": "虚线 = 异步 / 返回",
+            "enum": [
+              "solid",
+              "dashed",
+              "dotted"
+            ],
+            "title": "Style",
+            "type": "string"
+          },
+          "target": {
+            "description": "接收方 participant.id；与 source 相同 = 自调用",
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target"
+        ],
+        "title": "SeqMessage",
+        "type": "object"
+      },
+      "SeqNote": {
+        "additionalProperties": false,
+        "description": "便签：贴在某泳道旁（`participant` 缺省 = 画布中间），位置在第 `after` 号消息之后。",
+        "properties": {
+          "after": {
+            "default": 0,
+            "description": "第几条消息之后（0 = 泳道头部区域）",
+            "minimum": 0,
+            "title": "After",
+            "type": "integer"
+          },
+          "participant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Participant"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "SeqNote",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "description": "时序图：`participants` 定泳道顺序，`messages` 自上而下逐条画。\n\n设计口径（与其它 diagram 模板一致）：**坐标全由模板算**，模型只给顺序与文本；\n产物是自洽深色 SVG（背景 #0c0c0c，颜色取 kit/style.py，不依赖宿主），语义色只做箭头描边。",
+    "properties": {
+      "activations": {
+        "items": {
+          "$ref": "#/$defs/SeqActivation"
+        },
+        "title": "Activations",
+        "type": "array"
+      },
+      "messages": {
+        "items": {
+          "$ref": "#/$defs/SeqMessage"
+        },
+        "minItems": 1,
+        "title": "Messages",
+        "type": "array"
+      },
+      "notes": {
+        "items": {
+          "$ref": "#/$defs/SeqNote"
+        },
+        "title": "Notes",
+        "type": "array"
+      },
+      "participants": {
+        "items": {
+          "$ref": "#/$defs/Participant"
+        },
+        "minItems": 1,
+        "title": "Participants",
+        "type": "array"
+      },
+      "theme": {
+        "default": "light",
+        "enum": [
+          "light",
+          "dark"
+        ],
+        "title": "Theme",
+        "type": "string"
+      },
+      "title": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Title"
+      }
+    },
+    "required": [
+      "participants",
+      "messages"
+    ],
+    "title": "SequenceParams",
+    "type": "object"
+  }
+}

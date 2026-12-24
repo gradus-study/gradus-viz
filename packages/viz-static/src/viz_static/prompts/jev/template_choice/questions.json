@@ -1,0 +1,14 @@
+{
+  "template": {
+    "type": "choice",
+    "instructions_asset": "jev/template_choice/instructions.md",
+    "criteria": {}
+  },
+  "confidence": {
+    "type": "noul",
+    "instructions": "你对这个选择的把握（0=猜的，1=非常确定）。"
+  },
+  "meta_criterion": "判定标准：结合完整对话上下文，判断**用户最希望看到哪种图**（用户意图优先，而不是图表表现力或叙事效果）。",
+  "custom_desc": "custom：模板闭集外的产物 —— 需要用户操控 / 控件联动 / 多视图联动的交互面板、特殊布局或特殊变换的图表，上面任何模板都表达不了时才选这个",
+  "narrow_instructions_asset": "jev/template_choice/narrow_instructions.md"
+}

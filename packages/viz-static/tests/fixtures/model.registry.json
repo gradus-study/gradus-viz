@@ -1,0 +1,20 @@
+{
+  "jev": {
+    "endpoint": "http://example.invalid/decisions",
+    "model": "test-model",
+    "api_key_env": "OPENROUTER_API_KEY",
+    "timeout": 1,
+    "context_chars": 8000,
+    "min_confidence": 0.3
+  },
+  "llm": {
+    "base_url": "http://example.invalid",
+    "model": "test-model",
+    "api_key_env": "DEEPSEEK_API_KEY",
+    "model_timeout_s": 5
+  },
+  "roles": {
+    "writer": {"model": "test-model", "max_tokens": 8000}
+  },
+  "chain": {"temperature": 0.2}
+}

@@ -1,0 +1,120 @@
+[
+  {
+    "category": "diagram",
+    "title": "图片（静态结构图）",
+    "applies": [
+      "电路",
+      "受力",
+      "结构式",
+      "反应式",
+      "流程",
+      "时序"
+    ],
+    "not_applies": [
+      "数值趋势（用图表）",
+      "连续变化的过程",
+      "需要学生调参数（用 GeoGebra）"
+    ],
+    "facts_needed": [
+      "节点或元件及其关系",
+      "标注文字",
+      "方向"
+    ],
+    "example": "串联电路，电源 12 V，R1=4 Ω，R2=8 Ω，标出电流方向。",
+    "channel": "diagram",
+    "capability": "static",
+    "media_type": "image/svg+xml",
+    "renderer": "svg",
+    "status": "available",
+    "template": ""
+  },
+  {
+    "category": "diagram",
+    "title": "图片（静态结构图）",
+    "applies": [
+      "思维导图"
+    ],
+    "not_applies": [
+      "数值趋势（用图表）",
+      "连续变化的过程",
+      "需要学生调参数（用 GeoGebra）"
+    ],
+    "facts_needed": [
+      "节点或元件及其关系",
+      "标注文字",
+      "方向"
+    ],
+    "example": "以“光合作用”为中心的思维导图，列出光反应与暗反应两个分支。",
+    "channel": "engine",
+    "capability": "static",
+    "media_type": "text/html",
+    "renderer": "html",
+    "status": "available",
+    "template": "mindmap"
+  },
+  {
+    "category": "chart",
+    "title": "图表",
+    "applies": [
+      "数据与数值比较",
+      "含 3D 曲面"
+    ],
+    "not_applies": [
+      "定性关系（用图片）",
+      "连续变化的过程"
+    ],
+    "facts_needed": [
+      "数据点或函数式",
+      "坐标轴含义和单位"
+    ],
+    "example": "y=x² 在 [-3,3] 的曲线，或 z=sin(x)cos(y) 的曲面。",
+    "channel": "chart",
+    "capability": "static",
+    "media_type": "text/html",
+    "renderer": "html",
+    "status": "available",
+    "template": ""
+  },
+  {
+    "category": "structure3d",
+    "title": "3D 结构查看",
+    "applies": [
+      "分子或蛋白的 3D 查看"
+    ],
+    "not_applies": [
+      "人体解剖结构"
+    ],
+    "facts_needed": [
+      "分子名称或 PubChem CID"
+    ],
+    "example": "咖啡因，query_type=\"name\"。",
+    "channel": "engine",
+    "capability": "engine",
+    "media_type": "text/html",
+    "renderer": "html",
+    "status": "available",
+    "template": "icn3d"
+  },
+  {
+    "category": "geogebra",
+    "title": "GeoGebra",
+    "applies": [
+      "学生动手试参数的函数族和几何构造"
+    ],
+    "not_applies": [
+      "只读的静态函数图（用图表）"
+    ],
+    "facts_needed": [
+      "对象",
+      "可调参数及范围",
+      "初始视图"
+    ],
+    "example": "y=a·sin(bx)，a、b 为滑块。",
+    "channel": "engine",
+    "capability": "engine",
+    "media_type": "application/vnd.geogebra.commands+json",
+    "renderer": "geogebra",
+    "status": "planned",
+    "template": "geogebra"
+  }
+]

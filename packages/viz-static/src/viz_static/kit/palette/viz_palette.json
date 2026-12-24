@@ -1,0 +1,119 @@
+{
+  "_comment": "单一事实源（single source of truth）。三套：light / dark 给数据线与静态矢量示意图（与 Plotly 模板同表）；manim 是 3b1b 色板，仓内没有模板使用，不与 light/dark 混用。结构色变量化（currentColor / var(--*)），语义色取 series / semantic。",
+  "_version": "1.0.0-20261013",
+  "font": {
+    "family": "system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", \"Noto Sans SC\", \"PingFang SC\", \"Microsoft YaHei\", sans-serif",
+    "mono": "ui-monospace, SFMono-Regular, Menlo, Consolas, \"Liberation Mono\", monospace"
+  },
+  "light": {
+    "bg": "#ffffff",
+    "fg": "#495057",
+    "muted": "#adb5bd",
+    "grid": "#f0f1f2",
+    "series": [
+      "#53a3e7",
+      "#a70010",
+      "#6aa936",
+      "#ff8235",
+      "#394e89"
+    ],
+    "semantic": {
+      "pos": "#6aa936",
+      "neg": "#a70010",
+      "warn": "#ff8235"
+    }
+  },
+  "dark": {
+    "bg": "#212529",
+    "fg": "#dee2e6",
+    "muted": "#8a9096",
+    "grid": "#303438",
+    "series": [
+      "#53a3e7",
+      "#a70010",
+      "#6aa936",
+      "#ff8235",
+      "#394e89"
+    ],
+    "semantic": {
+      "pos": "#6aa936",
+      "neg": "#a70010",
+      "warn": "#ff8235"
+    }
+  },
+  "manim": {
+    "BLUE": "#58C4DD",
+    "YELLOW": "#F4D35E",
+    "GREEN": "#83C167",
+    "RED": "#FC6255",
+    "ORANGE": "#FF862F",
+    "PURPLE": "#9A72AC",
+    "TEAL": "#5CD0B3",
+    "PINK": "#D147BD",
+    "GREY": "#888888",
+    "WHITE": "#FFFFFF",
+    "BLACK": "#000000",
+    "background": "#0c0c0c",
+    "_note": "3b1b 色板（ManimCE LICENSE = MIT, Copyright (c) 2018 3Blue1Brown LLC），固定黑底。"
+  },
+  "okabe_ito": {
+    "_note": "P 线图表（kit/style.py）的分类色，顺序固定；Okabe & Ito 2008, https://jfly.uni-koeln.de/color/ 。#0072B2 对 #0c0c0c 仅 3.77:1，排第 5。运行时以 kit/style.py 的 CATEGORICAL 为准，本块是同一份数据的文档化镜像（test_pline_style 核对二者一致）。",
+    "background": "#0c0c0c",
+    "categorical": [
+      "#56B4E9",
+      "#E69F00",
+      "#009E73",
+      "#CC79A7",
+      "#0072B2",
+      "#D55E00",
+      "#F0E442"
+    ]
+  },
+  "semantic_preserve": {
+    "_comment": "rdkit 原子色（杂原子语义色）—— unify_svg 必须原样保留，绝不改成 currentColor。键 = 小写 hex。",
+    "colors": {
+      "#ff0000": "O",
+      "#0000ff": "N",
+      "#00cc00": "F",
+      "#7f4c19": "Br",
+      "#cc00cc": "I",
+      "#7f7f7f": "R/atom-label-other",
+      "#a62929": "P"
+    }
+  },
+  "structure_tokens": {
+    "_comment": "结构色 → 变量化目标。unify_svg 按这张表替换；不在表里、也不在 semantic_preserve 里的颜色视为 dead color（模板外泄漏的手写色，自检会报）。",
+    "vars": [
+      "currentColor",
+      "var(--fg)",
+      "var(--bg)",
+      "var(--muted)",
+      "var(--grid)"
+    ],
+    "extra": {
+      "_comment": "各渲染库自己会吐出来的中间色 → 变量：#808080 = matplotlib 半透明灰填充（fill_between）算出的实色；#adb5bd = palette.muted 被 matplotlib 涂回；#ff7f7f = rdkit highlight 默认色；#123456 = graphviz 结构色哨兵（渲染后 replace）。",
+      "#808080": "var(--muted)",
+      "#adb5bd": "var(--muted)",
+      "#ff7f7f": "var(--warn)",
+      "#123456": "currentColor"
+    },
+    "light_defaults": {
+      "--bg": "#ffffff",
+      "--fg": "#495057",
+      "--muted": "#adb5bd",
+      "--grid": "#f0f1f2"
+    },
+    "dark_defaults": {
+      "--bg": "#212529",
+      "--fg": "#dee2e6",
+      "--muted": "#8a9096",
+      "--grid": "#303438"
+    }
+  },
+  "fixed_keep": {
+    "_comment": "必须原样保留的固定色。当前只有 #ffffff：graphviz 在 palette.series 填充的节点上写 fontcolor=white，那是**在固定底色上**的文字，不能变量化成 var(--bg)（暗色宿主下会变成同色 → 文字消失）。",
+    "colors": [
+      "#ffffff"
+    ]
+  }
+}

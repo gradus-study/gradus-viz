@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "viz-static"
+version = "0.1.0"
+description = "P-line static visualization provider: kit templates, PFAST, HTML audit"
+requires-python = ">=3.11"
+dependencies = [
+  "viz-core>=0.1.0",
+  "pydantic>=2",
+  "plotly>=7,<8",   # public Plotly file and CDN-tag rewriting need this plotly.js line
+]
+
+[project.optional-dependencies]
+render = [
+  "plotly>=5",
+  "numpy>=1.26",
+  "matplotlib>=3.8",
+  "schemdraw>=0.19",
+  "rdkit>=2024.3",
+  "graphviz>=0.20",
+  "networkx>=3",
+  "pandas>=2",
+  "scipy>=1.11",
+  "openpyxl>=3.1",
+]
+audit = ["fastapi>=0.115,<1", "playwright>=1.40"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+viz_static = [
+  "kit/*.py",
+  "kit/README.md",
+  "kit/schemas.json",
+  "kit/palette/**/*.json",
+  "prompts/**/*.md",
+  "prompts/**/*.json",
+  "capabilities.json",
+  "vendor/**/*",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
