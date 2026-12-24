@@ -1,0 +1,39 @@
+{
+  "idempotency_key": "tutor-turn-8f3a-harmonics-01",
+  "items": [
+    {
+      "artifact_id": "1a2b3c4d5e6f708192a3b4c5d6e7f809",
+      "category": "clip",
+      "description": "在基波上加入三次谐波：让学生看见波形顶部开始变平。一个片段只演示这一步。",
+      "facts": [
+        {
+          "text": "基波 sin(x)，幅值 1"
+        },
+        {
+          "text": "三次谐波 (1/3)·sin(3x)"
+        },
+        {
+          "text": "起始状态：只有基波；结束状态：基波加三次谐波的叠加波形"
+        }
+      ],
+      "title": "加入三次谐波"
+    },
+    {
+      "artifact_id": "2b3c4d5e6f708192a3b4c5d6e7f8091a",
+      "category": "clip",
+      "description": "在叠加波形上加入五次谐波：让学生看见波形进一步接近方波。一个片段只演示这一步。",
+      "facts": [
+        {
+          "text": "起始状态：sin(x)+(1/3)·sin(3x) 的叠加波形"
+        },
+        {
+          "text": "五次谐波 (1/5)·sin(5x)"
+        },
+        {
+          "text": "结束状态：叠加波形再加五次谐波"
+        }
+      ],
+      "title": "加入五次谐波"
+    }
+  ]
+}

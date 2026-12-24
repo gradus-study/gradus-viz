@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "batch_conflict",
+    "message": "同一幂等键提交了不同内容。"
+  }
+}

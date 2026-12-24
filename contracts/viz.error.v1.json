@@ -1,0 +1,53 @@
+{
+  "$defs": {
+    "ErrorBody": {
+      "additionalProperties": false,
+      "description": "整批拒绝与传输层错误的机器码加一句说明。invalid_request 请求不合法（字段错误、JSON 无法解析）；too_many_items 一批超过 8 份；batch_conflict 同一幂等键提交了不同内容；artifact_conflict 产物句柄已属于另一批；catalog_unavailable 能力清单不可用；store_unavailable 产物库不可用；not_found 产物句柄不存在（查询、取消）；not_pending 产物不在等待状态（取消时）；unauthorized 鉴权失败。单份请求的失败原因走回执的错误码（viz.receipt.v1），不走这里。",
+      "properties": {
+        "code": {
+          "enum": [
+            "invalid_request",
+            "too_many_items",
+            "batch_conflict",
+            "artifact_conflict",
+            "catalog_unavailable",
+            "store_unavailable",
+            "not_found",
+            "not_pending",
+            "unauthorized"
+          ],
+          "type": "string"
+        },
+        "message": {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "type": "object"
+    },
+    "ErrorEnvelope": {
+      "additionalProperties": false,
+      "description": "可视化入口所有非 2xx 响应（除 204 无响应体）的统一形状：{\"error\": {\"code\", \"message\"}}。",
+      "properties": {
+        "error": {
+          "$ref": "#/$defs/ErrorBody"
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:gradus:contract:viz.error.v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "可视化入口：错误信封",
+  "x-roles": {
+    "envelope": "ErrorEnvelope"
+  }
+}

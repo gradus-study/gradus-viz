@@ -1,0 +1,11 @@
+{
+  "artifact_id": "9f1c2a4b6d8e0f1234567890abcdef12",
+  "category": "diagram",
+  "entry_url": null,
+  "error": {
+    "code": "gate_failed",
+    "message": "质量检查未过：R2 的阻值标注与事实不一致。"
+  },
+  "presentation": null,
+  "status": "failed"
+}

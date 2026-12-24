@@ -1,0 +1,42 @@
+{
+  "idempotency_key": "tutor-turn-8f3a-motion-01",
+  "items": [
+    {
+      "artifact_id": "3c4d5e6f708192a3b4c5d6e7f8091a2b",
+      "category": "chart",
+      "description": "匀加速直线运动的速度—时间图：让学生看见速度随时间线性增长。",
+      "facts": [
+        {
+          "text": "匀加速直线运动，加速度 2 m/s²，初速度 0"
+        },
+        {
+          "table": {
+            "columns": [
+              "t/s",
+              "v/(m·s⁻¹)"
+            ],
+            "rows": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                6
+              ]
+            ]
+          }
+        }
+      ],
+      "title": "速度随时间变化"
+    }
+  ]
+}

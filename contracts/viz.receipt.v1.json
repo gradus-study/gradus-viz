@@ -1,0 +1,267 @@
+{
+  "$defs": {
+    "Presentation": {
+      "additionalProperties": false,
+      "description": "呈现方式：用户界面摆放产物的方式，闭集，附展示参数。同一类别可以有不同的呈现方式。inline_html 嵌入页面；inline_video 嵌入视频；fullscreen 全屏。",
+      "properties": {
+        "aspect_ratio": {
+          "description": "宽高比（宽/高），供界面预留位置。产物与结果都未给出时为 16/9（1.7778）。",
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "duration_s": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "动画时长（秒）；非视频产物为 null。"
+        },
+        "mode": {
+          "description": "呈现方式闭集。",
+          "enum": [
+            "inline_html",
+            "inline_video",
+            "fullscreen"
+          ],
+          "type": "string"
+        },
+        "poster_url": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "封面文件的相对路径（如 poster.png），经产物代理按句柄读取；无封面为 null。"
+        },
+        "step_controls": {
+          "description": "动画是否可单步播放。非视频产物为 false。",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "mode",
+        "aspect_ratio",
+        "poster_url",
+        "duration_s",
+        "step_controls"
+      ],
+      "type": "object"
+    },
+    "Receipt": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "pending"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "entry_url": {
+                "const": null
+              },
+              "error": {
+                "const": null
+              },
+              "presentation": {
+                "const": null
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "ready"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "entry_url": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "error": {
+                "const": null
+              },
+              "presentation": {
+                "$ref": "#/$defs/Presentation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "entry_url": {
+                "const": null
+              },
+              "error": {
+                "$ref": "#/$defs/ReceiptError"
+              },
+              "presentation": {
+                "const": null
+              }
+            }
+          }
+        }
+      ],
+      "description": "回执：入口对一份可视化请求的答复。受理响应（POST /render/batch 的 items 各项）与查询响应（GET /artifacts/{artifact_id}）同形。讲解和适配工具拿到的是同一种回执，用户界面按它展示。提供方内部的渲染结果（路由、模板、日志、门禁问题）不出入口。",
+      "properties": {
+        "artifact_id": {
+          "description": "产物句柄，与请求里的 artifact_id 相同。",
+          "pattern": "^[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "category": {
+          "description": "请求的类别，闭集，原样带回。",
+          "enum": [
+            "diagram",
+            "chart",
+            "clip",
+            "geogebra",
+            "structure3d"
+          ],
+          "type": "string"
+        },
+        "entry_url": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "入口页：打开产物时加载的那一页的相对路径（index.html）。用户界面通过代理按产物句柄读取，不直接连可视化服务。仅就绪时非 null。"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReceiptError"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "失败原因，仅失败时非 null。"
+        },
+        "presentation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Presentation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "呈现方式与展示参数，仅就绪时非 null。"
+        },
+        "status": {
+          "description": "产物状态：pending 等待、ready 就绪、failed 失败。受理后是等待，画完转为就绪或失败，之后不再变。",
+          "enum": [
+            "pending",
+            "ready",
+            "failed"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "category",
+        "status",
+        "presentation",
+        "entry_url",
+        "error"
+      ],
+      "type": "object"
+    },
+    "ReceiptBatch": {
+      "additionalProperties": false,
+      "description": "受理响应：新受理返回 202，重放返回 200；items 与请求各项一一对应（按 artifact_id 对应），每项是一张回执。受理期即失败的项（类别不可用、事实为空、排队已满）直接以 failed 回执返回。",
+      "properties": {
+        "items": {
+          "items": {
+            "$ref": "#/$defs/Receipt"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "type": "object"
+    },
+    "ReceiptError": {
+      "additionalProperties": false,
+      "description": "错误码（闭集机器码）加一句失败说明。invalid_category 类别不可用；empty_facts 事实为空；queue_full 排队已满；timeout 超时；gate_failed 质量检查未过；render_failed 画图失败；cancelled 已取消；restarted 服务重启导致渲染中断。提供方内部的失败细节只进日志，不出现在这里。",
+      "properties": {
+        "code": {
+          "enum": [
+            "invalid_category",
+            "empty_facts",
+            "queue_full",
+            "timeout",
+            "gate_failed",
+            "render_failed",
+            "cancelled",
+            "restarted"
+          ],
+          "type": "string"
+        },
+        "message": {
+          "description": "一句失败说明，不含本地路径与提供方内部细节。",
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:gradus:contract:viz.receipt.v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "可视化入口：回执（受理响应与查询响应同形）",
+  "x-roles": {
+    "batch": "ReceiptBatch",
+    "receipt": "Receipt"
+  }
+}

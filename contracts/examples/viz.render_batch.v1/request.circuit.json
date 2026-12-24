@@ -1,0 +1,32 @@
+{
+  "idempotency_key": "tutor-turn-8f3a-circuit-01",
+  "items": [
+    {
+      "artifact_id": "9f1c2a4b6d8e0f1234567890abcdef12",
+      "category": "diagram",
+      "description": "串联电路：让学生看见电流处处相等，以及电压按电阻比例分配。",
+      "facts": [
+        {
+          "text": "电源 12 V"
+        },
+        {
+          "text": "R1=4 Ω，R2=8 Ω，串联"
+        },
+        {
+          "text": "电流方向：电源正极 → R1 → R2 → 电源负极"
+        }
+      ],
+      "notations": [
+        {
+          "meaning": "电路电流",
+          "symbol": "I"
+        },
+        {
+          "meaning": "R1 两端电压",
+          "symbol": "U₁"
+        }
+      ],
+      "title": "串联电路的分压"
+    }
+  ]
+}

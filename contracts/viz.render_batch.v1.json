@@ -1,0 +1,205 @@
+{
+  "$defs": {
+    "BatchRequest": {
+      "additionalProperties": false,
+      "description": "一批可视化请求：唯一的调用方式，单份就是只有一项的一批。入口当场受理，每份给一张回执（viz.receipt.v1），之后各自画、各自成败。幂等：idempotency_key 加内容哈希标识一批；同键同内容（或同一组 artifact_id 加同内容）重复提交不重画，返回各项当前状态；同键不同内容拒绝（batch_conflict）。内容哈希覆盖 items 各项的 artifact_id、category、description、facts、notations、title，按发送原样计算，顺序敏感。请求只描述要画的内容，不带聊天原文、学生信息、人设和产物归属；同一份请求换一个学生，结果不变。",
+      "properties": {
+        "idempotency_key": {
+          "description": "调用方生成的幂等键，标识这一批。同一批重试必须沿用同一个键。",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "items": {
+          "description": "本批的可视化请求，1–8 份；同时画几份由服务配置控制，与本上限无关。各项互相独立，没有上下文关系；artifact_id 批内不得重复。",
+          "items": {
+            "$ref": "#/$defs/RenderItem"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "items"
+      ],
+      "type": "object"
+    },
+    "Fact": {
+      "description": "一条事实：文字（text）或小表格（table）二选一。事实是必须如实出现在可视化上的内容，入口不补、不改，并逐条核对。可视化只收数据本身，不按任何引用去别的上下文读取；大文件由调用方（适配工具）读出数据后放进事实。",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/TextFact"
+        },
+        {
+          "$ref": "#/$defs/TableFact"
+        }
+      ]
+    },
+    "Notation": {
+      "additionalProperties": false,
+      "description": "一条记号：可视化上标注要用的名称或符号，以及它的含义。讲解正文里已经约定的记号必须照用，图和正文才对得上。",
+      "properties": {
+        "meaning": {
+          "description": "该记号的含义。",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "symbol": {
+          "description": "名称或符号，如 I、U₁、R1。",
+          "maxLength": 64,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "symbol",
+        "meaning"
+      ],
+      "type": "object"
+    },
+    "RenderItem": {
+      "additionalProperties": false,
+      "description": "一份可视化请求。动画类别（clip）一个请求只演示一步，不可再分；要演示多步，在一批里交多个 clip 请求，互相独立。",
+      "properties": {
+        "artifact_id": {
+          "description": "产物句柄：调用方预生成的 32 位小写十六进制（如 uuid4().hex），不可猜测。调用方和用户界面只凭它取回产物；产物归属（会话、轮次、用户）只记在调用方，请求里不带。",
+          "pattern": "^[0-9a-f]{32}$",
+          "type": "string"
+        },
+        "category": {
+          "description": "类别，闭集，必填。调用方按能力清单（viz.capabilities.v1）选，入口按类别分派给提供方。diagram 结构图；chart 图表；clip 动画片段；geogebra GeoGebra；structure3d 3D 结构查看。能力清单只列当前可用的类别；在闭集内但当前不可用的类别，受理时该项以 invalid_category 失败。",
+          "enum": [
+            "diagram",
+            "chart",
+            "clip",
+            "geogebra",
+            "structure3d"
+          ],
+          "type": "string"
+        },
+        "description": {
+          "description": "说明，必填：用一段话说清这个可视化要让人看见什么——对象、关系、要突出的变化。是给画图一方的意图，不逐条核对。用户界面需要图的文字描述（如读屏）时，用标题、说明和事实拼成，请求里不带替代文字。",
+          "maxLength": 1500,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "facts": {
+          "description": "事实，必填，至少一条：数值、单位、元件与关系、方向、起止状态，也可以是一张小表格的数据。由调用方从已有材料中给出，不带出处。没有事实的请求不受理。",
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "type": "array"
+        },
+        "notations": {
+          "description": "记号，可选：标注要用的名称与符号及各自含义。",
+          "items": {
+            "$ref": "#/$defs/Notation"
+          },
+          "maxItems": 32,
+          "type": "array"
+        },
+        "title": {
+          "description": "标题，可选：可视化自己的标题。讲解排版时加的「图 N」编号与图注归讲解，不进请求。",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "category",
+        "description",
+        "facts"
+      ],
+      "type": "object"
+    },
+    "Table": {
+      "additionalProperties": false,
+      "description": "一张小表格的数据。每行格数与列数一致，受理时核对。更大的数据由调用方先汇总再放进事实。",
+      "properties": {
+        "columns": {
+          "description": "列名，1–8 列。",
+          "items": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "type": "array"
+        },
+        "rows": {
+          "description": "数据行，1–50 行。单元格为字符串、数值或 null（缺失）。",
+          "items": {
+            "items": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          },
+          "maxItems": 50,
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "required": [
+        "columns",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "TableFact": {
+      "additionalProperties": false,
+      "description": "小表格形式的一条事实。",
+      "properties": {
+        "table": {
+          "$ref": "#/$defs/Table"
+        }
+      },
+      "required": [
+        "table"
+      ],
+      "type": "object"
+    },
+    "TextFact": {
+      "additionalProperties": false,
+      "description": "文字形式的一条事实，如「电源 12 V」「电流方向：正极 → R1 → R2 → 负极」。",
+      "properties": {
+        "text": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:gradus:contract:viz.render_batch.v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "可视化入口：一批可视化请求（POST /render/batch）",
+  "x-roles": {
+    "request": "BatchRequest"
+  }
+}

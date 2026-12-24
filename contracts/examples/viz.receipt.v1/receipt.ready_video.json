@@ -1,0 +1,14 @@
+{
+  "artifact_id": "1a2b3c4d5e6f708192a3b4c5d6e7f809",
+  "category": "clip",
+  "entry_url": "index.html",
+  "error": null,
+  "presentation": {
+    "aspect_ratio": 1.7778,
+    "duration_s": 12.5,
+    "mode": "inline_video",
+    "poster_url": "poster.png",
+    "step_controls": true
+  },
+  "status": "ready"
+}

@@ -1,0 +1,96 @@
+{
+  "$defs": {
+    "CapabilitiesResponse": {
+      "additionalProperties": false,
+      "description": "能力清单响应（GET /capabilities）：入口当前能画的类别清单，只列可用的类别，计划中的不列。每个类别一项，category 在响应内唯一；不列提供方内部的模板、路由名与提供方名。",
+      "properties": {
+        "categories": {
+          "items": {
+            "$ref": "#/$defs/CategoryEntry"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "catalog_version": {
+          "description": "可用类别集合的版本号：类别清单规范 JSON 的 SHA-256 前 16 位十六进制。清单变化时变化，供调用方缓存。",
+          "pattern": "^[0-9a-f]{16}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "categories",
+        "catalog_version"
+      ],
+      "type": "object"
+    },
+    "CategoryEntry": {
+      "additionalProperties": false,
+      "description": "一个可用类别：适用与不适用的情况、需要哪些事实，再附一个例子。调用方据此选类别。",
+      "properties": {
+        "applies": {
+          "description": "适用的情况，至少一条。",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "category": {
+          "description": "类别 id，闭集，与 viz.render_batch.v1 的 category 同一集合。diagram 结构图；chart 图表；clip 动画片段；geogebra GeoGebra；structure3d 3D 结构查看。",
+          "enum": [
+            "diagram",
+            "chart",
+            "clip",
+            "geogebra",
+            "structure3d"
+          ],
+          "type": "string"
+        },
+        "example": {
+          "description": "一个例子。",
+          "minLength": 1,
+          "type": "string"
+        },
+        "facts_needed": {
+          "description": "需要哪些事实，至少一条。",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "not_applies": {
+          "description": "不适用的情况。",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "title": {
+          "description": "类别的中文名牌。",
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "title",
+        "applies",
+        "not_applies",
+        "facts_needed",
+        "example"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:gradus:contract:viz.capabilities.v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "可视化入口：能力清单（GET /capabilities）",
+  "x-roles": {
+    "response": "CapabilitiesResponse"
+  }
+}

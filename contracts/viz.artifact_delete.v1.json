@@ -1,0 +1,15 @@
+{
+  "$defs": {
+    "ArtifactHandle": {
+      "description": "产物句柄：32 位小写十六进制，不可猜测。DELETE /artifacts/{artifact_id} 按句柄删除产物记录与文件，成功返回 204 空响应体。幂等：句柄不存在或已删除同样返回 204，会话删除事件的重试不会报错。删除会先取消该产物进行中的渲染。删除后重放原批不重画，被删句柄在重放回执中为 failed/cancelled；单独查询被删句柄返回 404（viz.error.v1 的 not_found）。产物归属记在会话（随消息），会话删除时由会话一侧按句柄逐个调用本接口；可视化不读会话库。失败响应走 viz.error.v1（unauthorized、store_unavailable）。",
+      "pattern": "^[0-9a-f]{32}$",
+      "type": "string"
+    }
+  },
+  "$id": "urn:gradus:contract:viz.artifact_delete.v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "可视化入口：按产物句柄删除（DELETE /artifacts/{artifact_id}）",
+  "x-roles": {
+    "handle": "ArtifactHandle"
+  }
+}

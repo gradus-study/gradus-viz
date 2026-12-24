@@ -1,0 +1,76 @@
+{
+  "catalog_version": "3e7a91c05d2b4f68",
+  "categories": [
+    {
+      "applies": [
+        "电路",
+        "受力",
+        "结构式",
+        "反应式",
+        "流程",
+        "时序",
+        "思维导图"
+      ],
+      "category": "diagram",
+      "example": "串联电路，电源 12 V，R1=4 Ω，R2=8 Ω，标出电流方向。",
+      "facts_needed": [
+        "节点或元件及其关系",
+        "标注文字",
+        "方向"
+      ],
+      "not_applies": [
+        "数值趋势（用图表）",
+        "连续变化（用动画）",
+        "需要学生调参数（用 GeoGebra）"
+      ],
+      "title": "结构图"
+    },
+    {
+      "applies": [
+        "数据与数值比较",
+        "含 3D 曲面"
+      ],
+      "category": "chart",
+      "example": "y=x² 在 [-3,3] 的曲线，或 z=sin(x)cos(y) 的曲面。",
+      "facts_needed": [
+        "数据点或函数式",
+        "坐标轴含义和单位"
+      ],
+      "not_applies": [
+        "定性关系（用结构图）",
+        "连续变化的过程（用动画）"
+      ],
+      "title": "图表"
+    },
+    {
+      "applies": [
+        "连续变化的过程，一个片段只演示一步"
+      ],
+      "category": "clip",
+      "example": "在基波上加入三次谐波，波形顶部变平。",
+      "facts_needed": [
+        "起止状态",
+        "变化的量"
+      ],
+      "not_applies": [
+        "只需看结构（用结构图）",
+        "概念阐释（由文字负责）"
+      ],
+      "title": "动画片段"
+    },
+    {
+      "applies": [
+        "分子或蛋白的 3D 查看"
+      ],
+      "category": "structure3d",
+      "example": "咖啡因分子的 3D 结构。",
+      "facts_needed": [
+        "分子名称或 PubChem CID"
+      ],
+      "not_applies": [
+        "解剖三维查看（悬置）"
+      ],
+      "title": "3D 结构查看"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "too_many_items",
+    "message": "一批最多 8 份请求。"
+  }
+}

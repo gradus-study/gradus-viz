@@ -1,0 +1,23 @@
+{
+  "items": [
+    {
+      "artifact_id": "4d5e6f708192a3b4c5d6e7f8091a2b3c",
+      "category": "chart",
+      "entry_url": null,
+      "error": null,
+      "presentation": null,
+      "status": "pending"
+    },
+    {
+      "artifact_id": "5e6f708192a3b4c5d6e7f8091a2b3c4d",
+      "category": "geogebra",
+      "entry_url": null,
+      "error": {
+        "code": "invalid_category",
+        "message": "类别当前不可用：geogebra。"
+      },
+      "presentation": null,
+      "status": "failed"
+    }
+  ]
+}
