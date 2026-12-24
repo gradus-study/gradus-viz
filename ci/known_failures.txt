@@ -1,0 +1,9 @@
+# 已登记的失败：照实跑、照实报，但不计入整体失败。
+#
+# 只有维护者能增删条目。写明哪个目标、哪个用例、为什么已知、怎样算修好。
+#
+# 格式：<target> <test id> # <原因>
+#   test id 用 pytest 的点号写法；`a/b/c.py::t` 与 `a.b.c::t` 等价。
+#   target 取 root / viz-core / viz-router / viz-static。
+
+# 当前没有条目。

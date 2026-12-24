@@ -1,0 +1,5 @@
+# 让 actionlint 认识团队自己的 runner 标签（仓库变量 CI_RUNS_ON 里用到）。
+self-hosted-runner:
+  labels:
+    - gradus-local
+    - gradus-viz
