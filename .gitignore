@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+build/
+dist/
+
+# Local env / secrets (key values never enter git)
+.env
+.env.*
+!.env.example
+
+# Runtime artifacts and downloaded browser assets
+data/
+*.log
+*.sqlite3
+*.db
+
+# Root prompt directory is override-only. Provider defaults live in the
+# packages; deployment overrides are local/private unless explicitly added.
+config/prompts/roles/*
+config/prompts/personas/*
+config/prompts/jev/*
+!config/prompts/roles/.gitkeep
+!config/prompts/personas/.gitkeep
+!config/prompts/jev/.gitkeep
+!config/prompts/README.md
+
+# Node (vendored front-end tooling)
+node_modules/
+npm-debug.log*
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Local deployment/runtime scratch and generated sample media
+.podman-run/
+samples/
+
+# Local CI (ci/run.sh): results are per run, env.local holds local overrides
+.ci/
+ci/env.local
